@@ -122,6 +122,27 @@ source_image_reference {
           if ($existingDisk) { $existingDisk | Set-Disk -IsOffline $false }
         }
 
+# 1. Create folder on your persistent 64 GB Managed Disk (F:)
+New-Item -Path "F:\BaseImages" -ItemType Directory -Force | Out-Null
+$tarPath  = "F:\BaseImages\ubuntu-24.04-azure.vhd.tar.gz"
+$vhdPath  = "F:\BaseImages\ubuntu-24.04-server-cloudimg-amd64-azure.vhd"
+$vhdxPath = "F:\BaseImages\Ubuntu-24.04-Base.vhdx"
+
+# 2. Download the official Ubuntu 24.04 LTS VHD archive (only if not already on F:)
+if (-not (Test-Path $vhdxPath)) {
+    $url = "https://ubuntu.com"
+    Start-BitsTransfer -Source $url -Destination $tarPath
+
+    # 3. Extract the .vhd using Windows' built-in tar command
+    tar -xzf $tarPath -C "F:\BaseImages"
+
+    # 4. Convert fixed .vhd to a compact dynamic .vhdx for Hyper-V
+    Convert-VHD -Path $vhdPath -DestinationPath $vhdxPath -VHDType Dynamic
+
+    # 5. Clean up temporary archive/VHD and lock the baseline VHDX as Read-Only
+    Remove-Item $tarPath, $vhdPath -Force
+    Set-ItemProperty -Path $vhdxPath -Name IsReadOnly -Value $true
+}
         # B. Create Hyper-V Internal Switch (if it does not exist yet)
         if (-not (Get-VMSwitch -Name 'InternalSwitch' -ErrorAction SilentlyContinue)) {
           New-VMSwitch -Name 'InternalSwitch' -SwitchType Internal

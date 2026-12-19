@@ -24,7 +24,7 @@ resource "azurerm_virtual_network" "NG1" {
 
   subnet {
     name             = "subnet1-hub-vnet"
-    address_prefixes = ["10.0.1.0/24"]
+    address_prefixes = ["10.10.1.0/24"]
   }
 
 

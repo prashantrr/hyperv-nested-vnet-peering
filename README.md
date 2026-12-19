@@ -15,22 +15,29 @@ Quick Reference
 Management Group and Resource Group
 
 identifier = Name
+
 MG = MG1
+
 rg-onprem = rg-onprem-hyperv
+
 rg-hv-storage = rg-hyperv-storage
+
 rg-hub = rg-azure-hub
 
 
 vNet
 
 NG = On-Prem-vnet = 10.0.0.0/16
+
 NG1 = hub-vnet    = 10.10.0.0/16
 
 Subnet
 
 subnet1-onprem-vnet = 10.0.1.0/24
+
 subnet1-hub-vnet = 10.10.1.0/24 
 
 
 Hyper-V Host IP from Azure Side= 10.0.1.4
+
 Hyper-V Host Private Ip Connected to Internal switch for nested VM- 192.168.100.1/24
